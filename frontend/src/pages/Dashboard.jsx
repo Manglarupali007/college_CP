@@ -20,9 +20,10 @@ export default function Dashboard() {
     }
     setLoading(false);
   }, [navigate]);
-  
+
   const handleLogout = () => {
     authAPI.logout();
+    
     navigate("/");
   };
 
