@@ -1,0 +1,156 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "email": "student@college.com",
+      "password": "password123",
+      "role": "student",
+      "name": "Student User"
+    },
+    {
+      "id": 2,
+      "email": "staff@college.com",
+      "password": "password123",
+      "role": "staff",
+      "name": "Staff User"
+    },
+    {
+      "id": 3,
+      "email": "student2@college.com",
+      "password": "password123",
+      "role": "student",
+      "name": "Second Student"
+    },
+    {
+      "id": 4,
+      "email": "rupali@college.com",
+      "password": "1234567",
+      "role": "student",
+      "name": "Rupali mangla"
+    }
+  ],
+  "departments": [
+    {
+      "id": "1",
+      "name": "Academic Affairs"
+    },
+    {
+      "id": "2",
+      "name": "Admissions"
+    },
+    {
+      "id": "3",
+      "name": "Finance & Accounts"
+    },
+    {
+      "id": "4",
+      "name": "Hostel & Accommodation"
+    },
+    {
+      "id": "5",
+      "name": "Library Services"
+    },
+    {
+      "id": "6",
+      "name": "IT & Computer Center"
+    },
+    {
+      "id": "7",
+      "name": "Student Welfare"
+    },
+    {
+      "id": "8",
+      "name": "Examination Cell"
+    },
+    {
+      "id": "9",
+      "name": "Alumni Relations"
+    },
+    {
+      "id": "10",
+      "name": "Sports & Recreation"
+    },
+    {
+      "id": "11",
+      "name": "Infrastructure"
+    },
+    {
+      "id": "12",
+      "name": "Other"
+    }
+  ],
+  "tickets": [
+    {
+      "_id": "1",
+      "title": "Internet Issue in Lab",
+      "description": "WiFi not working properly in Lab 3",
+      "category": "other",
+      "priority": "High",
+      "department": "IT",
+      "status": "in-progress",
+      "createdBy": 1,
+      "createdAt": "2026-02-04T14:40:31.782Z",
+      "updatedAt": "2026-02-04T14:50:34.554Z",
+      "attachments": [
+        {
+          "_id": "1770217352725",
+          "filename": "1770217352683-299493161.png",
+          "originalName": "ip addressing.png",
+          "url": "/uploads/1770217352683-299493161.png",
+          "size": 86435,
+          "uploadedBy": 1,
+          "uploadedAt": "2026-02-04T15:02:32.725Z"
+        }
+      ]
+    },
+    {
+      "_id": "2",
+      "title": "Broken Chair in Library",
+      "description": "Need to replace chair at desk 5",
+      "category": "other",
+      "priority": "Medium",
+      "department": "Infrastructure",
+      "status": "open",
+      "createdBy": 3,
+      "createdAt": "2026-02-04T14:41:57.052Z",
+      "updatedAt": "2026-02-04T14:41:57.052Z",
+      "attachments": [
+        {
+          "_id": "1770307625127",
+          "filename": "1770307625109-493077670.png",
+          "originalName": "final_er_diagram.png",
+          "url": "/uploads/1770307625109-493077670.png",
+          "size": 79371,
+          "uploadedBy": 3,
+          "uploadedAt": "2026-02-05T16:07:05.127Z"
+        }
+      ]
+    },
+    {
+      "_id": "3",
+      "title": "Sample Issue - Please replace with your problem",
+      "description": "Describe your issue in detail here. This is a demo ticket.",
+      "category": "other",
+      "priority": "low",
+      "department": "Infrastructure",
+      "status": "open",
+      "createdBy": 4,
+      "createdAt": "2026-02-04T14:44:30.411Z",
+      "updatedAt": "2026-02-04T14:44:30.411Z"
+    },
+    {
+      "_id": "4",
+      "title": "Classroom Lighting Issue",
+      "description": "Lights in Room 301 are not working",
+      "category": "other",
+      "priority": "Medium",
+      "department": "Infrastructure",
+      "status": "open",
+      "createdBy": 1,
+      "attachments": [],
+      "createdAt": "2026-02-04T14:57:02.821Z",
+      "updatedAt": "2026-02-04T14:57:02.821Z"
+    }
+  ],
+  "comments": []
+}

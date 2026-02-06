@@ -3,8 +3,8 @@ import { useNavigate, Link } from "react-router-dom";
 import { authAPI } from "../services/api";
 
 export default function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("student@college.com");
+  const [password, setPassword] = useState("password123");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -22,7 +22,8 @@ export default function Login() {
         setError(result.message || "Login failed");
       }
     } catch (err) {
-      setError("Network error. Please try again.");
+      console.error("Login error:", err);
+      setError("Network error. Please check if backend is running on localhost:5000");
     } finally {
       setLoading(false);
     }
@@ -32,7 +33,7 @@ export default function Login() {
     <div className="auth-container">
       <div className="auth-card">
         <h2>🎓 College Helpdesk</h2>
-        <p style={{ textAlign: "center", color: "var(--gray-500)", marginBottom: "30px" }}>
+        <p style={{ textAlign: "center", color: "var(--gray-500)", marginBottom: "30px", fontSize: "14px" }}>
           Sign in to your account
         </p>
 
@@ -61,22 +62,24 @@ export default function Login() {
             />
           </div>
 
-          <button type="submit" className="btn btn-primary btn-large" disabled={loading}>
-            {loading ? "Signing in..." : "Sign In"}
+          <button type="submit" className="btn btn-primary btn-large" disabled={loading} style={{ width: "100%" }}>
+            {loading ? "🔄 Signing in..." : "Sign In"}
           </button>
         </form>
 
-        <div className="auth-links">
-          Don't have an account? <Link to="/register">Create one now</Link>
+        <div className="auth-links" style={{ marginTop: "20px", textAlign: "center", fontSize: "14px" }}>
+          Don't have an account? <Link to="/register" style={{ fontWeight: "600" }}>Create one</Link>
         </div>
 
         <hr style={{ margin: "20px 0", borderColor: "var(--gray-200)" }} />
 
         <div style={{ fontSize: "12px", color: "var(--gray-500)", textAlign: "center" }}>
-          <strong>Demo Credentials:</strong>
-          <p>Student: student@college.com</p>
-          <p>Staff: staff@college.com</p>
-          <p>Password: password123</p>
+          <strong style={{ color: "var(--gray-700)" }}>📝 Demo Credentials:</strong>
+          <div style={{ marginTop: "10px", lineHeight: "1.8" }}>
+            <div><strong>Student:</strong> student@college.com</div>
+            <div><strong>Staff:</strong> staff@college.com</div>
+            <div><strong>Password:</strong> password123</div>
+          </div>
         </div>
       </div>
     </div>

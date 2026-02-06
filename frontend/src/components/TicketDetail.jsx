@@ -7,6 +7,8 @@ export default function TicketDetail({ ticket, onUpdate, isStaff }) {
   const [newComment, setNewComment] = useState("");
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState(ticket.status);
+  const [attachmentFile, setAttachmentFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     fetchComments();
@@ -54,6 +56,38 @@ export default function TicketDetail({ ticket, onUpdate, isStaff }) {
       }
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const handleUploadAttachment = async (e) => {
+    e.preventDefault();
+    if (!attachmentFile) return;
+
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", attachmentFile);
+      
+      const response = await fetch(
+        `http://localhost:5000/api/tickets/${ticket._id}/upload`,
+        {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${localStorage.getItem("token")}`
+          },
+          body: formData
+        }
+      );
+
+      const result = await response.json();
+      if (result.success) {
+        setAttachmentFile(null);
+        onUpdate();
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -117,6 +151,85 @@ export default function TicketDetail({ ticket, onUpdate, isStaff }) {
         <div className="detail-section">
           <h3>Description</h3>
           <p className="description-text">{ticket.description}</p>
+        </div>
+
+        {ticket.attachments && ticket.attachments.length > 0 && (
+          <div className="detail-section">
+            <h3>📎 Attachments ({ticket.attachments.length})</h3>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: "15px", marginBottom: "15px" }}>
+              {ticket.attachments.map((attachment) => (
+                <a
+                  key={attachment._id}
+                  href={`http://localhost:5000${attachment.url}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    padding: "10px",
+                    border: "2px solid var(--primary)",
+                    borderRadius: "8px",
+                    textDecoration: "none",
+                    color: "var(--primary)",
+                    transition: "all 0.3s ease",
+                    backgroundColor: "#f9fafb"
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = "var(--primary)";
+                    e.currentTarget.style.color = "white";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = "#f9fafb";
+                    e.currentTarget.style.color = "var(--primary)";
+                  }}
+                >
+                  <img
+                    src={`http://localhost:5000${attachment.url}`}
+                    alt="attachment"
+                    style={{
+                      width: "100%",
+                      height: "120px",
+                      objectFit: "cover",
+                      borderRadius: "4px",
+                      marginBottom: "8px"
+                    }}
+                  />
+                  <span style={{ fontSize: "11px", textAlign: "center", wordBreak: "break-word" }}>
+                    {attachment.originalName.substring(0, 15)}...
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="detail-section">
+          <h3>📎 Add Attachment (Optional)</h3>
+          <form onSubmit={handleUploadAttachment} style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setAttachmentFile(e.target.files[0])}
+              style={{
+                flex: 1,
+                padding: "10px",
+                border: "2px dashed var(--primary)",
+                borderRadius: "8px",
+                cursor: "pointer",
+                backgroundColor: "#f9fafb"
+              }}
+            />
+            <button
+              type="submit"
+              disabled={!attachmentFile || uploading}
+              className="btn btn-primary"
+              style={{ whiteSpace: "nowrap" }}
+            >
+              {uploading ? "Uploading..." : "Upload"}
+            </button>
+          </form>
+          {attachmentFile && <p style={{ margin: "8px 0 0 0", fontSize: "12px", color: "var(--primary)" }}>✓ {attachmentFile.name}</p>}
         </div>
 
         <div className="detail-section">

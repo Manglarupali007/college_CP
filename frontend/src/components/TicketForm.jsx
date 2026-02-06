@@ -3,12 +3,13 @@ import { ticketAPI } from "../services/api";
 
 export default function TicketForm({ departments, onSuccess }) {
   const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    category: "",
+    title: "Sample Issue - Please replace with your problem",
+    description: "Describe your issue in detail here. This is a demo ticket.",
+    category: "other",
     priority: "medium",
-    department: "",
+    department: departments.length > 0 ? departments[0]._id : "",
   });
+  const [file, setFile] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -34,14 +35,27 @@ export default function TicketForm({ departments, onSuccess }) {
     try {
       const result = await ticketAPI.create(formData);
       if (result.success) {
+        // Upload file if selected
+        if (file) {
+          const uploadFormData = new FormData();
+          uploadFormData.append("file", file);
+          await fetch(`http://localhost:5000/api/tickets/${result.data._id}/upload`, {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${localStorage.getItem("token")}`
+            },
+            body: uploadFormData
+          });
+        }
         onSuccess();
         setFormData({
-          title: "",
-          description: "",
-          category: "",
+          title: "Sample Issue - Please replace with your problem",
+          description: "Describe your issue in detail here. This is a demo ticket.",
+          category: "other",
           priority: "medium",
-          department: "",
+          department: formData.department,
         });
+        setFile(null);
       } else {
         setError(result.message || "Failed to create ticket");
       }
@@ -119,6 +133,24 @@ export default function TicketForm({ departments, onSuccess }) {
           placeholder="Describe your issue in detail..."
           maxLength={1000}
         />
+      </div>
+
+      <div className="form-group">
+        <label>📎 Attach Image (Optional)</label>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(e) => setFile(e.target.files[0])}
+          style={{
+            padding: "10px",
+            border: "2px dashed var(--primary)",
+            borderRadius: "8px",
+            cursor: "pointer",
+            backgroundColor: "#f9fafb",
+            transition: "all 0.3s ease"
+          }}
+        />
+        {file && <p style={{ margin: "8px 0 0 0", fontSize: "12px", color: "var(--primary)" }}>✓ {file.name} selected</p>}
       </div>
 
       <div style={{ display: "flex", gap: "10px" }}>

@@ -2,10 +2,11 @@
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   padding: 15px 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   position: sticky;
   top: 0;
   z-index: 100;
+  animation: slideInDown 0.5s ease;
 }
 
 .navbar-container {
@@ -24,19 +25,24 @@
   font-size: 20px;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
 }
 
 .navbar-logo:hover {
-  transform: scale(1.05);
+  transform: scale(1.08);
+  filter: brightness(1.1);
 }
 
 .logo-icon {
   font-size: 28px;
+  animation: bounce 2s ease-in-out infinite;
 }
 
 .logo-text {
   white-space: nowrap;
+  font-weight: 700;
+  letter-spacing: 0.5px;
 }
 
 .navbar-center {
@@ -45,8 +51,10 @@
 }
 
 .navbar-title {
-  font-size: 14px;
-  opacity: 0.9;
+  font-size: 15px;
+  opacity: 0.95;
+  font-weight: 500;
+  animation: slideInDown 0.6s ease 0.1s backwards;
 }
 
 .navbar-right {
@@ -61,8 +69,8 @@
 }
 
 .role-badge {
-  background-color: rgba(255, 255, 255, 0.3);
-  padding: 4px 12px;
+  background-color: rgba(255, 255, 255, 0.25);
+  padding: 6px 14px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;

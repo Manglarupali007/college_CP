@@ -1,7 +1,7 @@
 import React from "react";
 import "./TicketList.css";
 
-export default function TicketList({ tickets, onRefresh }) {
+export default function TicketList({ tickets, onRefresh, onSelectTicket }) {
   const getPriorityColor = (priority) => {
     switch (priority) {
       case "high":
@@ -63,7 +63,9 @@ export default function TicketList({ tickets, onRefresh }) {
 
             <div className="ticket-footer">
               <small>{new Date(ticket.createdAt).toLocaleDateString()}</small>
-              <button className="btn btn-small btn-primary">View</button>
+              <button className="btn btn-small btn-primary" onClick={() => onSelectTicket && onSelectTicket(ticket)}>
+                View
+              </button>
             </div>
           </div>
         ))}

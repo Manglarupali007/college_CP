@@ -6,7 +6,8 @@ import "./Dashboard.css";
 export default function StaffDashboard({ user }) {
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState("open");
+  const [statusFilter, setStatusFilter] = useState("open");
+  const [priorityFilter, setPriorityFilter] = useState("all");
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [stats, setStats] = useState({
     assigned: 0,
@@ -17,13 +18,13 @@ export default function StaffDashboard({ user }) {
 
   useEffect(() => {
     fetchTickets();
-  }, [filter]);
+  }, [statusFilter, priorityFilter]);
 
   const fetchTickets = async () => {
     setLoading(true);
     try {
       const result = await ticketAPI.getAll({
-        status: filter,
+        status: statusFilter,
         department: user.department,
       });
       if (result.success) {
@@ -36,6 +37,16 @@ export default function StaffDashboard({ user }) {
       setLoading(false);
     }
   };
+
+  // Filter tickets by priority
+  const getFilteredTickets = () => {
+    if (priorityFilter === "all") {
+      return tickets;
+    }
+    return tickets.filter(t => t.priority && t.priority.toLowerCase() === priorityFilter.toLowerCase());
+  };
+
+  const filteredTickets = getFilteredTickets();
 
   const updateStats = (ticketList) => {
     setStats({
@@ -83,12 +94,50 @@ export default function StaffDashboard({ user }) {
         {["open", "in-progress", "resolved"].map((status) => (
           <button
             key={status}
-            className={`filter-tab ${filter === status ? "active" : ""}`}
-            onClick={() => setFilter(status)}
+            className={`filter-tab ${statusFilter === status ? "active" : ""}`}
+            onClick={() => setStatusFilter(status)}
           >
             {status.charAt(0).toUpperCase() + status.slice(1).replace("-", " ")}
           </button>
         ))}
+      </div>
+
+      <div style={{ marginBottom: "25px" }}>
+        <h3 style={{ fontSize: "14px", fontWeight: "600", color: "var(--gray-700)", marginBottom: "12px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+          Filter by Priority:
+        </h3>
+        <div className="filter-tabs">
+          {["all", "low", "medium", "high"].map((priority) => (
+            <button
+              key={priority}
+              className={`filter-tab ${priorityFilter === priority ? "active" : ""}`}
+              onClick={() => setPriorityFilter(priority)}
+              style={{
+                backgroundColor: 
+                  priorityFilter === priority 
+                    ? priority === "low" 
+                      ? "#10b981" 
+                      : priority === "medium" 
+                      ? "#f59e0b"
+                      : priority === "high"
+                      ? "#ef4444"
+                      : "var(--primary)"
+                    : "white",
+                color: priorityFilter === priority ? "white" : "var(--gray-600)",
+                borderColor:
+                  priority === "low"
+                    ? "#10b981"
+                    : priority === "medium"
+                    ? "#f59e0b"
+                    : priority === "high"
+                    ? "#ef4444"
+                    : "var(--gray-200)"
+              }}
+            >
+              {priority.charAt(0).toUpperCase() + priority.slice(1)}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="dashboard-grid">
@@ -97,9 +146,9 @@ export default function StaffDashboard({ user }) {
             <div className="flex-center">
               <div className="spinner"></div>
             </div>
-          ) : tickets.length > 0 ? (
+          ) : filteredTickets.length > 0 ? (
             <div className="ticket-list">
-              {tickets.map((ticket) => (
+              {filteredTickets.map((ticket) => (
                 <div
                   key={ticket._id}
                   className={`ticket-item ${selectedTicket?._id === ticket._id ? "selected" : ""}`}
@@ -127,7 +176,7 @@ export default function StaffDashboard({ user }) {
           ) : (
             <div className="empty-state">
               <div className="empty-state-icon">✅</div>
-              <div className="empty-state-text">No tickets in this status</div>
+              <div className="empty-state-text">No tickets matching filters</div>
             </div>
           )}
         </div>

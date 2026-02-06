@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { ticketAPI, departmentAPI } from "../services/api";
 import TicketList from "./TicketList";
 import TicketForm from "./TicketForm";
+import TicketDetail from "./TicketDetail";
 import "./Dashboard.css";
 
 export default function StudentDashboard({ user }) {
@@ -10,6 +11,7 @@ export default function StudentDashboard({ user }) {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [filter, setFilter] = useState("all");
+  const [selectedTicket, setSelectedTicket] = useState(null);
   const [stats, setStats] = useState({
     total: 0,
     open: 0,
@@ -61,6 +63,11 @@ export default function StudentDashboard({ user }) {
   const handleTicketCreated = () => {
     setShowForm(false);
     fetchTickets();
+  };
+
+  const handleTicketUpdate = () => {
+    fetchTickets();
+    setSelectedTicket(null);
   };
 
   return (
@@ -121,7 +128,20 @@ export default function StudentDashboard({ user }) {
           <div className="spinner"></div>
         </div>
       ) : tickets.length > 0 ? (
-        <TicketList tickets={tickets} onRefresh={fetchTickets} />
+        <div className="dashboard-grid">
+          <div className="ticket-list-section">
+            <TicketList tickets={tickets} onRefresh={fetchTickets} onSelectTicket={setSelectedTicket} />
+          </div>
+          {selectedTicket && (
+            <div className="ticket-detail-section">
+              <TicketDetail
+                ticket={selectedTicket}
+                onUpdate={handleTicketUpdate}
+                isStaff={false}
+              />
+            </div>
+          )}
+        </div>
       ) : (
         <div className="empty-state">
           <div className="empty-state-icon">📭</div>
