@@ -60,46 +60,46 @@ app.post("/api/auth/login", async (req, res) => {
 
   try {
     const user = users.find(u => u.email === email);
-    
+
     if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid email or password"
-      });
+      return res.status(401).json({ success: false, message: "Invalid email or password" });
     }
 
-    // Check password - compare with stored password directly
-    // Demo users have "password123" and newly created users have their own passwords
-    const isValidPassword = password === user.password;
+    // Support legacy plain-text passwords while migrating to bcrypt
+    let isValidPassword = false;
+    try {
+      if (typeof user.password === 'string' && user.password.startsWith('$2')) {
+        // bcrypt hash
+        isValidPassword = bcrypt.compareSync(password, user.password);
+      } else {
+        // legacy plain text (upgrade after successful login)
+        isValidPassword = password === user.password;
+        if (isValidPassword) {
+          // Upgrade stored password to hashed value
+          const newHash = bcrypt.hashSync(password, 10);
+          user.password = newHash;
+          db = getDB();
+          db.users = users;
+          writeDB(db);
+        }
+      }
+    } catch (e) {
+      isValidPassword = false;
+    }
 
     if (!isValidPassword) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid email or password"
-      });
+      return res.status(401).json({ success: false, message: "Invalid email or password" });
     }
 
-    const token = jwt.sign(
-      { id: user.id, email: user.email, role: user.role },
-      JWT_SECRET,
-      { expiresIn: "24h" }
-    );
+    const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: "24h" });
 
     res.json({
       success: true,
       token,
-      user: {
-        id: user.id,
-        email: user.email,
-        role: user.role,
-        name: user.name
-      }
+      user: { id: user.id, email: user.email, role: user.role, name: user.name }
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Server error: " + error.message
-    });
+    res.status(500).json({ success: false, message: "Server error: " + error.message });
   }
 });
 
@@ -107,40 +107,27 @@ app.post("/api/auth/register", (req, res) => {
   const { email, password, role, name } = req.body;
 
   if (!email || !password || !name) {
-    return res.status(400).json({
-      success: false,
-      message: "Email, password, and name are required"
-    });
+    return res.status(400).json({ success: false, message: "Email, password, and name are required" });
   }
 
   const userExists = users.find(u => u.email === email);
   if (userExists) {
-    return res.status(400).json({
-      success: false,
-      message: "Email already registered"
-    });
+    return res.status(400).json({ success: false, message: "Email already registered" });
   }
 
-  const newUser = {
-    id: users.length + 1,
-    email,
-    password,
-    role: role || "student",
-    name
-  };
+  // Hash the password before storing
+  const hashedPassword = bcrypt.hashSync(password, 10);
+
+  const newUser = { id: users.length + 1, email, password: hashedPassword, role: role || "student", name };
 
   users.push(newUser);
-  
+
   // Save to database
   db = getDB();
   db.users = users;
   writeDB(db);
 
-  res.json({
-    success: true,
-    message: "Registration successful",
-    user: { id: newUser.id, email: newUser.email, role: newUser.role, name: newUser.name }
-  });
+  res.json({ success: true, message: "Registration successful", user: { id: newUser.id, email: newUser.email, role: newUser.role, name: newUser.name } });
 });
 
 app.get("/api/auth/me", (req, res) => {

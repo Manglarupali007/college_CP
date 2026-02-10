@@ -1,7 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
+import { ticketAPI } from "../services/api";
 import "./TicketList.css";
 
 export default function TicketList({ tickets, onRefresh, onSelectTicket }) {
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
+
   const getPriorityColor = (priority) => {
     switch (priority) {
       case "high":
@@ -12,6 +15,18 @@ export default function TicketList({ tickets, onRefresh, onSelectTicket }) {
         return "#10b981";
       default:
         return "#6b7280";
+    }
+  };
+
+  const handleDelete = async (ticketId) => {
+    try {
+      const result = await ticketAPI.delete(ticketId);
+      if (result.success) {
+        setShowDeleteConfirm(null);
+        onRefresh();
+      }
+    } catch (err) {
+      console.error(err);
     }
   };
 
@@ -63,10 +78,40 @@ export default function TicketList({ tickets, onRefresh, onSelectTicket }) {
 
             <div className="ticket-footer">
               <small>{new Date(ticket.createdAt).toLocaleDateString()}</small>
-              <button className="btn btn-small btn-primary" onClick={() => onSelectTicket && onSelectTicket(ticket)}>
-                View
-              </button>
+              <div className="ticket-actions">
+                <button className="btn btn-small btn-primary" onClick={() => onSelectTicket && onSelectTicket(ticket)}>
+                  View
+                </button>
+                <button 
+                  className="btn btn-small btn-danger" 
+                  onClick={() => setShowDeleteConfirm(ticket._id)}
+                  title="Delete ticket"
+                >
+                  🗑️
+                </button>
+              </div>
             </div>
+
+            {/* Delete Confirmation */}
+            {showDeleteConfirm === ticket._id && (
+              <div className="delete-confirm-popup">
+                <p>Delete this ticket?</p>
+                <div style={{ display: "flex", gap: "8px" }}>
+                  <button 
+                    className="btn btn-small btn-danger"
+                    onClick={() => handleDelete(ticket._id)}
+                  >
+                    Yes
+                  </button>
+                  <button 
+                    className="btn btn-small btn-secondary"
+                    onClick={() => setShowDeleteConfirm(null)}
+                  >
+                    No
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         ))}
       </div>

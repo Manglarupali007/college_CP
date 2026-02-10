@@ -63,7 +63,7 @@ export default function Login() {
           </div>
 
           <button type="submit" className="btn btn-primary btn-large" disabled={loading} style={{ width: "100%" }}>
-            {loading ? "🔄 Signing in..." : "Sign In"}
+            {loading ? "🔄 Signing in..." : " Sign In"}
           </button>
         </form>
 
@@ -71,16 +71,9 @@ export default function Login() {
           Don't have an account? <Link to="/register" style={{ fontWeight: "600" }}>Create one</Link>
         </div>
 
-        <hr style={{ margin: "20px 0", borderColor: "var(--gray-200)" }} />
+       
 
-        <div style={{ fontSize: "12px", color: "var(--gray-500)", textAlign: "center" }}>
-          <strong style={{ color: "var(--gray-700)" }}>📝 Demo Credentials:</strong>
-          <div style={{ marginTop: "10px", lineHeight: "1.8" }}>
-            <div><strong>Student:</strong> student@college.com</div>
-            <div><strong>Staff:</strong> staff@college.com</div>
-            <div><strong>Password:</strong> password123</div>
-          </div>
-        </div>
+        
       </div>
     </div>
   );

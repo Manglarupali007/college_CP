@@ -2,13 +2,21 @@ import React, { useState, useEffect } from "react";
 import { ticketAPI, commentAPI } from "../services/api";
 import "./TicketDetail.css";
 
-export default function TicketDetail({ ticket, onUpdate, isStaff }) {
+export default function TicketDetail({ ticket, onUpdate, isStaff, onClose }) {
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState("");
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState(ticket.status);
   const [attachmentFile, setAttachmentFile] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editData, setEditData] = useState({
+    title: ticket.title,
+    description: ticket.description,
+    priority: ticket.priority,
+    category: ticket.category,
+  });
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   useEffect(() => {
     fetchComments();
@@ -59,6 +67,32 @@ export default function TicketDetail({ ticket, onUpdate, isStaff }) {
     }
   };
 
+  const handleEditSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const result = await ticketAPI.update(ticket._id, editData);
+      if (result.success) {
+        setIsEditing(false);
+        onUpdate();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      const result = await ticketAPI.delete(ticket._id);
+      if (result.success) {
+        setShowDeleteConfirm(false);
+        onClose();
+        onUpdate();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   const handleUploadAttachment = async (e) => {
     e.preventDefault();
     if (!attachmentFile) return;
@@ -98,7 +132,21 @@ export default function TicketDetail({ ticket, onUpdate, isStaff }) {
           <h2>{ticket.title}</h2>
           <p className="ticket-id">Ticket ID: #{ticket._id.slice(-6)}</p>
         </div>
-        <button className="btn btn-secondary">× Close</button>
+        <div className="detail-header-actions">
+          {!isEditing && (
+            <>
+              <button className="btn btn-small btn-primary" onClick={() => setIsEditing(true)}>
+                ✏️ Edit
+              </button>
+              <button className="btn btn-small btn-danger" onClick={() => setShowDeleteConfirm(true)}>
+                🗑️ Delete
+              </button>
+            </>
+          )}
+          <button className="btn btn-secondary" onClick={onClose}>
+            × Close
+          </button>
+        </div>
       </div>
 
       <div className="detail-content">
@@ -268,6 +316,113 @@ export default function TicketDetail({ ticket, onUpdate, isStaff }) {
           </form>
         </div>
       </div>
+
+      {/* Edit Modal */}
+      {isEditing && (
+        <div className="modal" onClick={() => setIsEditing(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ marginBottom: "20px", color: "var(--gray-800)", fontSize: "20px", fontWeight: "700" }}>
+              ✏️ Edit Ticket
+            </h3>
+            <form onSubmit={handleEditSubmit}>
+              <div className="form-group">
+                <label>Title</label>
+                <input
+                  type="text"
+                  value={editData.title}
+                  onChange={(e) => setEditData({ ...editData, title: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Description</label>
+                <textarea
+                  value={editData.description}
+                  onChange={(e) => setEditData({ ...editData, description: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px" }}>
+                <div className="form-group">
+                  <label>Priority</label>
+                  <select
+                    value={editData.priority}
+                    onChange={(e) => setEditData({ ...editData, priority: e.target.value })}
+                  >
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label>Category</label>
+                  <select
+                    value={editData.category}
+                    onChange={(e) => setEditData({ ...editData, category: e.target.value })}
+                  >
+                    <option value="technical">Technical</option>
+                    <option value="administrative">Administrative</option>
+                    <option value="financial">Financial</option>
+                    <option value="academic">Academic</option>
+                    <option value="hostel">Hostel</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ display: "flex", gap: "10px", marginTop: "20px" }}>
+                <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
+                  Save Changes
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setIsEditing(false)}
+                  style={{ flex: 1 }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteConfirm && (
+        <div className="modal" onClick={() => setShowDeleteConfirm(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ marginBottom: "15px", color: "var(--danger)", fontSize: "20px", fontWeight: "700" }}>
+              🗑️ Delete Ticket?
+            </h3>
+            <p style={{ marginBottom: "20px", color: "var(--gray-700)", lineHeight: "1.6" }}>
+              Are you sure you want to delete this ticket? This action cannot be undone.
+            </p>
+            <p style={{ marginBottom: "20px", padding: "12px", backgroundColor: "#fef2f2", borderRadius: "8px", border: "1px solid #fecaca", color: "#991b1b", fontSize: "14px" }}>
+              <strong>Ticket:</strong> {ticket.title}
+            </p>
+            <div style={{ display: "flex", gap: "10px" }}>
+              <button
+                className="btn btn-danger"
+                onClick={handleDelete}
+                style={{ flex: 1 }}
+              >
+                Yes, Delete It
+              </button>
+              <button
+                className="btn btn-secondary"
+                onClick={() => setShowDeleteConfirm(false)}
+                style={{ flex: 1 }}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

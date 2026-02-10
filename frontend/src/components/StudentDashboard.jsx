@@ -138,6 +138,7 @@ export default function StudentDashboard({ user }) {
                 ticket={selectedTicket}
                 onUpdate={handleTicketUpdate}
                 isStaff={false}
+                onClose={() => setSelectedTicket(null)}
               />
             </div>
           )}

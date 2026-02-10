@@ -187,6 +187,7 @@ export default function StaffDashboard({ user }) {
               ticket={selectedTicket}
               onUpdate={handleTicketUpdate}
               isStaff={true}
+              onClose={() => setSelectedTicket(null)}
             />
           </div>
         )}

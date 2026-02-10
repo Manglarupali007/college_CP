@@ -2,29 +2,22 @@
   "users": [
     {
       "id": 1,
-      "email": "student@college.com",
-      "password": "password123",
+      "email": "alisha@college.com",
+      "password": "$2b$10$GRzlCYy8TOMgIuDykAIAuez3gjSP1UAlm34AVpXuzj/dh2jyCwhWu",
       "role": "student",
-      "name": "Student User"
+      "name": "Alisha Goyal"
     },
     {
       "id": 2,
       "email": "staff@college.com",
-      "password": "password123",
+      "password": "$2b$10$iUoHOj6NhSK/iR5JWmBbZ.EO9YE5v1qqcMfyj.lr6szrsEFeL2bau",
       "role": "staff",
-      "name": "Staff User"
+      "name": "Staff"
     },
     {
       "id": 3,
-      "email": "student2@college.com",
-      "password": "password123",
-      "role": "student",
-      "name": "Second Student"
-    },
-    {
-      "id": 4,
       "email": "rupali@college.com",
-      "password": "1234567",
+      "password": "$2b$10$p8tIiJxIoCc8W9xNX0xpWO4XX.QUDRvvVVjYMrcklhv/mky5iOOoq",
       "role": "student",
       "name": "Rupali mangla"
     }
@@ -102,41 +95,6 @@
           "uploadedAt": "2026-02-04T15:02:32.725Z"
         }
       ]
-    },
-    {
-      "_id": "2",
-      "title": "Broken Chair in Library",
-      "description": "Need to replace chair at desk 5",
-      "category": "other",
-      "priority": "Medium",
-      "department": "Infrastructure",
-      "status": "open",
-      "createdBy": 3,
-      "createdAt": "2026-02-04T14:41:57.052Z",
-      "updatedAt": "2026-02-04T14:41:57.052Z",
-      "attachments": [
-        {
-          "_id": "1770307625127",
-          "filename": "1770307625109-493077670.png",
-          "originalName": "final_er_diagram.png",
-          "url": "/uploads/1770307625109-493077670.png",
-          "size": 79371,
-          "uploadedBy": 3,
-          "uploadedAt": "2026-02-05T16:07:05.127Z"
-        }
-      ]
-    },
-    {
-      "_id": "3",
-      "title": "Sample Issue - Please replace with your problem",
-      "description": "Describe your issue in detail here. This is a demo ticket.",
-      "category": "other",
-      "priority": "low",
-      "department": "Infrastructure",
-      "status": "open",
-      "createdBy": 4,
-      "createdAt": "2026-02-04T14:44:30.411Z",
-      "updatedAt": "2026-02-04T14:44:30.411Z"
     },
     {
       "_id": "4",
